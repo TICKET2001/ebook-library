@@ -16,7 +16,13 @@ function Get-AppPort {
 function Stop-ProjectProcess([int]$processId) {
   $process = Get-CimInstance Win32_Process -Filter "ProcessId = $processId" -ErrorAction SilentlyContinue
   if (-not $process) { return $false }
-  if ($process.CommandLine -notmatch "ebook-library[\\/]backend[\\/]server\.js") {
+  $serverPath = [IO.Path]::GetFullPath((Join-Path $projectRoot "backend\server.js"))
+  $normalizedCommandLine = $process.CommandLine.Replace("/", "\")
+  $normalizedServerPath = $serverPath.Replace("/", "\")
+  if ($normalizedCommandLine.IndexOf(
+      $normalizedServerPath,
+      [StringComparison]::OrdinalIgnoreCase
+    ) -lt 0) {
     Write-Host "PID $processId 不属于当前 Folio 项目，未执行停止操作。" -ForegroundColor Yellow
     return $false
   }
