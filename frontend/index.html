@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Folio 私人书房 —— 个人电子书管理与沉浸式在线阅读系统"
+    />
+    <meta name="theme-color" content="#f2f0ea" />
+    <title>Folio · 私人书房</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <svg class="svg-sprite" aria-hidden="true">
+      <symbol id="i-shelf" viewBox="0 0 24 24">
+        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18a2 2 0 0 1 2 2v16H6.5A2.5 2.5 0 0 1 4 18.5v-13Z" />
+        <path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10.5h5" />
+      </symbol>
+      <symbol id="i-manage" viewBox="0 0 24 24">
+        <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Z" />
+        <path d="M8 20a3 3 0 0 0 3-3V4M5 7h14M9 11h6M9 14h4" />
+      </symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24">
+        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+      </symbol>
+      <symbol id="i-history" viewBox="0 0 24 24">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+        <path d="M3 3v5h5M12 7v5l3.5 2" />
+      </symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3" />
+        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="10.8" cy="10.8" r="6.8" />
+        <path d="m16 16 5 5" />
+      </symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" />
+      </symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24">
+        <path d="M12 16V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+      </symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24">
+        <path d="m12 2 1.5 5.2A5 5 0 0 0 17 10.5l5 1.5-5 1.5a5 5 0 0 0-3.5 3.3L12 22l-1.5-5.2A5 5 0 0 0 7 13.5 5 5 0 0 0 2 12l5-1.5a5 5 0 0 0 3.5-3.3L12 2Z" />
+      </symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24">
+        <path d="m9 18 6-6-6-6" />
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24">
+        <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z" />
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+      </symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="2" />
+        <rect x="14" y="3" width="7" height="7" rx="2" />
+        <rect x="3" y="14" width="7" height="7" rx="2" />
+        <rect x="14" y="14" width="7" height="7" rx="2" />
+      </symbol>
+      <symbol id="i-list" viewBox="0 0 24 24">
+        <path d="M9 6h12M9 12h12M9 18h12M3 6h.01M3 12h.01M3 18h.01" />
+      </symbol>
+      <symbol id="i-more" viewBox="0 0 24 24">
+        <circle cx="5" cy="12" r="1" />
+        <circle cx="12" cy="12" r="1" />
+        <circle cx="19" cy="12" r="1" />
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24">
+        <path d="M5 12h14M14 7l5 5-5 5" />
+      </symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24">
+        <path d="M19 12H5M10 17l-5-5 5-5" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M18 6 6 18" />
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24">
+        <path d="M4 7h16M4 12h16M4 17h16" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 3v12M7 10l5 5 5-5M5 20h14" />
+      </symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24">
+        <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4L16.5 3.5Z" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6" />
+      </symbol>
+      <symbol id="i-format" viewBox="0 0 24 24">
+        <path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Z" />
+        <path d="M8 20a3 3 0 0 0 3-3V4M9 8h5M9 11h4" />
+      </symbol>
+      <symbol id="i-bookmark" viewBox="0 0 24 24">
+        <path d="M6 3h12v18l-6-4-6 4V3Z" />
+      </symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24">
+        <path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" />
+      </symbol>
+      <symbol id="i-toc" viewBox="0 0 24 24">
+        <path d="M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11" />
+      </symbol>
+      <symbol id="i-type" viewBox="0 0 24 24">
+        <path d="M4 6V4h16v2M9 20h6M12 4v16" />
+      </symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
+      </symbol>
+      <symbol id="i-external" viewBox="0 0 24 24">
+        <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m4 12 5 5L20 6" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5M12 8h.01" />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24">
+        <path d="M20 11a8 8 0 1 0-2.3 6L20 15M20 8v5h-5" />
+      </symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24">
+        <path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z" />
+      </symbol>
+      <symbol id="i-command" viewBox="0 0 24 24">
+        <path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6Z" />
+      </symbol>
+    </svg>
+
+    <div class="paper-grain" aria-hidden="true"></div>
+    <div class="sidebar-scrim" id="sidebarScrim"></div>
+
+    <div class="app-shell" id="appShell">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand-row">
+          <button class="brand" type="button" data-nav="shelf" aria-label="回到我的书架">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32">
+                <path d="M7.2 25.2c3.8-1.2 6.5-4.4 7.4-9.3.5-2.8 1.3-5.4 3.7-7.3" />
+                <path d="M18.3 8.8c-.7 4.2.5 7.7 3.4 10.2 1.2 1 2.4 1.7 3.7 2.1" />
+                <path d="M12.3 17c2.8.4 5.2-.2 7.1-1.8" />
+              </svg>
+            </span>
+            <span class="brand-copy">
+              <strong>Folio</strong>
+              <small>私人书房</small>
+            </span>
+          </button>
+          <button class="icon-button collapse-button" id="collapseButton" type="button" aria-label="收起导航栏">
+            <svg><use href="#i-arrow-left"></use></svg>
+          </button>
+        </div>
+
+        <div class="nav-section-label">书房</div>
+        <nav class="sidebar-nav" aria-label="主要导航">
+          <button class="nav-item is-active" type="button" data-nav="shelf">
+            <span class="nav-icon"><svg><use href="#i-shelf"></use></svg></span>
+            <span class="nav-label">我的书架</span>
+            <span class="nav-count" id="shelfCount">0</span>
+          </button>
+          <button class="nav-item" type="button" data-nav="manage">
+            <span class="nav-icon"><svg><use href="#i-manage"></use></svg></span>
+            <span class="nav-label">管理图书</span>
+          </button>
+          <button class="nav-item" type="button" data-nav="favorites">
+            <span class="nav-icon"><svg><use href="#i-heart"></use></svg></span>
+            <span class="nav-label">收藏图书</span>
+            <span class="nav-count" id="favoriteCount">0</span>
+          </button>
+          <button class="nav-item" type="button" data-nav="history">
+            <span class="nav-icon"><svg><use href="#i-history"></use></svg></span>
+            <span class="nav-label">阅读历史</span>
+          </button>
+        </nav>
+
+        <div class="nav-section-label secondary-label">偏好</div>
+        <nav class="sidebar-nav" aria-label="偏好设置">
+          <button class="nav-item" type="button" data-nav="settings">
+            <span class="nav-icon"><svg><use href="#i-settings"></use></svg></span>
+            <span class="nav-label">阅读设置</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+        <p class="sidebar-footnote">让书架保持简单，让阅读回到中心。</p>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button class="icon-button mobile-menu" id="mobileMenu" type="button" aria-label="打开导航">
+              <svg><use href="#i-menu"></use></svg>
+            </button>
+            <div class="breadcrumb">
+              <span>私人书房</span>
+              <svg><use href="#i-chevron"></use></svg>
+              <strong id="breadcrumbCurrent">我的书架</strong>
+            </div>
+          </div>
+
+          <label class="global-search">
+            <svg><use href="#i-search"></use></svg>
+            <input id="globalSearch" type="search" placeholder="搜索书名、作者或标签" autocomplete="off" />
+            <kbd>⌘ K</kbd>
+          </label>
+
+          <div class="topbar-actions">
+            <button class="primary-button compact" type="button" id="topUploadButton">
+              <svg><use href="#i-plus"></use></svg>
+              <span>添加图书</span>
+            </button>
+          </div>
+        </header>
+
+        <main class="main-content" id="mainContent" tabindex="-1"></main>
+      </section>
+    </div>
+
+    <button class="agent-fab" id="agentFab" type="button" aria-controls="agentPanel" aria-expanded="false">
+      <span class="agent-fab-icon"><svg><use href="#i-spark"></use></svg></span>
+      <span>资料 Agent</span>
+      <i></i>
+    </button>
+
+    <div class="agent-scrim" id="agentScrim"></div>
+    <aside class="agent-panel" id="agentPanel" aria-hidden="true" aria-label="资料查询悬浮窗">
+      <span class="agent-drag-handle" aria-hidden="true"></span>
+      <div class="agent-head">
+        <div class="agent-title">
+          <span class="agent-title-orb"><svg><use href="#i-spark"></use></svg></span>
+          <div>
+            <div class="title-with-badge">
+              <h2>知识 Agent</h2>
+              <span class="prototype-badge">Wikipedia</span>
+            </div>
+            <p>边读边查，为书页补充背景与线索</p>
+          </div>
+        </div>
+        <button class="icon-button" id="agentClose" type="button" aria-label="关闭资料侧栏">
+          <svg><use href="#i-close"></use></svg>
+        </button>
+      </div>
+
+      <div class="agent-scroll">
+        <section class="agent-welcome">
+          <div class="agent-orbit" aria-hidden="true">
+            <span class="orbit-core"><svg><use href="#i-globe"></use></svg></span>
+            <span class="orbit-ring ring-one"></span>
+            <span class="orbit-ring ring-two"></span>
+            <span class="orbit-dot dot-one"></span>
+            <span class="orbit-dot dot-two"></span>
+          </div>
+          <h3>从书页出发，去更远处看看。</h3>
+          <p>搜索人物、地点、历史事件或陌生概念。结果来自维基百科公开 API，支持中英文检索。</p>
+        </section>
+
+        <form class="agent-search" id="agentSearch">
+          <div class="agent-input-wrap">
+            <svg><use href="#i-search"></use></svg>
+            <input id="agentQuery" type="search" placeholder="例如：斯蒂芬·茨威格" autocomplete="off" />
+            <button type="submit" aria-label="查询资料">
+              <svg><use href="#i-arrow"></use></svg>
+            </button>
+          </div>
+          <div class="agent-meta-row">
+            <label class="wiki-language">
+              <svg><use href="#i-globe"></use></svg>
+              <select id="wikiLanguage" aria-label="维基百科检索语言">
+                <option value="zh">中文</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+            <span id="wikiStatus">Wikipedia API</span>
+          </div>
+        </form>
+
+        <section class="suggestion-section">
+          <div class="panel-section-title">
+            <span>可以试着问</span>
+            <span class="mini-line"></span>
+          </div>
+          <div class="suggestion-list">
+            <button type="button" data-suggestion="斯蒂芬·茨威格">斯蒂芬·茨威格是谁？</button>
+            <button type="button" data-suggestion="维也纳 1900 年代">维也纳 1900 年代的文化</button>
+            <button type="button" data-suggestion="人类简史">《人类简史》的核心观点</button>
+          </div>
+        </section>
+
+        <section class="agent-preview" id="agentResultsSection" aria-live="polite">
+          <div class="agent-preview-head">
+            <span>查询结果</span>
+            <span class="preview-status"><i></i> 实时检索</span>
+          </div>
+          <div id="wikiResults" class="wiki-results">
+            <div class="agent-empty">
+              <span class="agent-empty-icon"><svg><use href="#i-globe"></use></svg></span>
+              <p>输入关键词后，这里会显示维基百科搜索结果。</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="agent-note">
+        <svg><use href="#i-info"></use></svg>
+        <span>资料来自维基百科公开 API，请以原文页面为准。</span>
+      </div>
+    </aside>
+
+    <section class="reader-screen" id="readerScreen" aria-hidden="true">
+      <header class="reader-toolbar">
+        <div class="reader-toolbar-left">
+          <button class="reader-icon-button reader-back" id="readerBack" type="button" aria-label="返回书架">
+            <svg><use href="#i-arrow-left"></use></svg>
+          </button>
+          <div class="reader-book-meta">
+            <span id="readerBookTitle">昨日世界</span>
+            <small id="readerChapterLabel">第三章 · 我的大学生活</small>
+          </div>
+        </div>
+        <div class="reader-toolbar-actions">
+          <button class="reader-icon-button" id="tocToggle" type="button" aria-label="目录" title="目录">
+            <svg><use href="#i-toc"></use></svg>
+          </button>
+          <button class="reader-icon-button" id="bookmarkToggle" type="button" aria-label="添加书签" title="书签">
+            <svg><use href="#i-bookmark"></use></svg>
+            <span class="bookmark-dot"></span>
+          </button>
+          <button class="reader-icon-button" id="readerThemeToggle" type="button" aria-label="切换夜间模式" title="夜间模式">
+            <svg><use href="#i-moon"></use></svg>
+          </button>
+          <button class="reader-icon-button" id="readerSettings" type="button" aria-label="阅读设置" title="阅读设置">
+            <svg><use href="#i-type"></use></svg>
+          </button>
+          <button class="reader-icon-button" id="readerFullscreen" type="button" aria-label="全屏阅读" title="全屏">
+            <svg><use href="#i-expand"></use></svg>
+          </button>
+          <span class="reader-toolbar-divider"></span>
+        </div>
+      </header>
+
+      <div class="reader-progress-line" aria-hidden="true"><span id="readerProgressLine"></span></div>
+
+      <aside class="toc-panel" id="tocPanel" aria-hidden="true">
+        <div class="toc-head">
+          <div>
+            <span>目录</span>
+            <small id="tocBookTitle">当前图书</small>
+          </div>
+          <button class="icon-button" id="tocClose" type="button" aria-label="关闭目录">
+            <svg><use href="#i-close"></use></svg>
+          </button>
+        </div>
+        <div class="toc-progress">
+          <div><span>整本进度</span><strong id="tocProgressText">0%</strong></div>
+          <div class="toc-progress-track"><span id="tocProgressBar"></span></div>
+        </div>
+        <nav class="toc-list" id="tocList" aria-label="图书目录">
+          <div class="toc-empty">正在加载目录…</div>
+        </nav>
+        <div class="toc-bookmarks">
+          <div class="toc-subhead">
+            <span>我的书签</span>
+            <span id="tocBookmarkCount">0</span>
+          </div>
+          <div id="tocBookmarksList">
+            <p class="toc-empty">还没有书签</p>
+          </div>
+        </div>
+      </aside>
+
+      <div class="reader-scroll" id="readerScroll">
+        <div class="reader-loading" id="readerLoading">
+          <span class="reader-loading-mark"><svg><use href="#i-bookmark"></use></svg></span>
+          <p>正在准备书页…</p>
+        </div>
+        <div id="readerStage"></div>
+      </div>
+
+      <div class="reader-floating-progress">
+        <div class="floating-progress-info">
+          <span id="readerFloatingChapter">准备阅读</span>
+          <strong id="readerFloatingPercentage">0%</strong>
+        </div>
+        <div class="floating-progress-track" id="readerScrollTrack">
+          <span id="readerScrollProgress"></span>
+        </div>
+      </div>
+
+      <div class="reader-toast" id="readerToast" role="status" aria-live="polite"></div>
+
+      <div class="reader-scrim" id="readerScrim"></div>
+      <aside class="reading-settings-panel" id="readingSettingsPanel" aria-hidden="true">
+        <div class="settings-panel-head">
+          <div>
+            <span class="eyebrow">APPEARANCE</span>
+            <h2>阅读设置</h2>
+          </div>
+          <button class="icon-button" id="settingsClose" type="button" aria-label="关闭阅读设置">
+            <svg><use href="#i-close"></use></svg>
+          </button>
+        </div>
+
+        <div class="settings-panel-scroll">
+          <section class="control-group">
+            <div class="control-label">
+              <span>阅读主题</span>
+              <small>选择舒适的页面氛围</small>
+            </div>
+            <div class="theme-grid" id="themeGrid">
+              <button class="theme-option theme-paper is-active" type="button" data-theme="paper" aria-pressed="true">
+                <span class="theme-preview"><i></i><i></i><i></i></span>
+                <span>纸张</span>
+                <b><svg><use href="#i-check"></use></svg></b>
+              </button>
+              <button class="theme-option theme-sepia" type="button" data-theme="sepia" aria-pressed="false">
+                <span class="theme-preview"><i></i><i></i><i></i></span>
+                <span>暖褐</span>
+                <b><svg><use href="#i-check"></use></svg></b>
+              </button>
+              <button class="theme-option theme-night" type="button" data-theme="night" aria-pressed="false">
+                <span class="theme-preview"><i></i><i></i><i></i></span>
+                <span>夜间</span>
+                <b><svg><use href="#i-check"></use></svg></b>
+              </button>
+              <button class="theme-option theme-mist" type="button" data-theme="mist" aria-pressed="false">
+                <span class="theme-preview"><i></i><i></i><i></i></span>
+                <span>雾青</span>
+                <b><svg><use href="#i-check"></use></svg></b>
+              </button>
+            </div>
+          </section>
+
+          <section class="control-group">
+            <div class="control-label">
+              <span>正文字体</span>
+              <small>当前：思源宋体</small>
+            </div>
+            <div class="font-options" id="fontOptions">
+              <button class="is-active" type="button" data-font="serif">
+                <span class="font-sample font-serif">Aa</span>
+                <span>宋体</span>
+              </button>
+              <button type="button" data-font="sans">
+                <span class="font-sample font-sans">Aa</span>
+                <span>黑体</span>
+              </button>
+              <button type="button" data-font="kai">
+                <span class="font-sample font-kai">Aa</span>
+                <span>楷体</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="control-group">
+            <div class="slider-row">
+              <label for="fontSizeControl">字号</label>
+              <output id="fontSizeOutput">19px</output>
+            </div>
+            <div class="range-row">
+              <button type="button" class="range-symbol" data-step="font-minus">A</button>
+              <input id="fontSizeControl" type="range" min="16" max="26" value="19" />
+              <button type="button" class="range-symbol large" data-step="font-plus">A</button>
+            </div>
+          </section>
+
+          <section class="control-group">
+            <div class="slider-row">
+              <label for="lineHeightControl">行间距</label>
+              <output id="lineHeightOutput">1.9</output>
+            </div>
+            <div class="range-row">
+              <span class="range-end">紧</span>
+              <input id="lineHeightControl" type="range" min="1.5" max="2.4" step="0.1" value="1.9" />
+              <span class="range-end">松</span>
+            </div>
+          </section>
+
+          <section class="control-group">
+            <div class="slider-row">
+              <label for="pageWidthControl">页面宽度</label>
+              <output id="pageWidthOutput">760px</output>
+            </div>
+            <div class="range-row">
+              <span class="range-end">窄</span>
+              <input id="pageWidthControl" type="range" min="620" max="940" step="20" value="760" />
+              <span class="range-end">宽</span>
+            </div>
+          </section>
+
+          <section class="control-group">
+            <div class="control-label">
+              <span>文字颜色</span>
+              <small>保持足够对比度</small>
+            </div>
+            <div class="color-options" id="readerColorOptions">
+              <button class="is-active" type="button" data-color="#2d332f" aria-label="墨黑"><i style="--swatch: #2d332f"></i></button>
+              <button type="button" data-color="#59615b" aria-label="暖灰"><i style="--swatch: #59615b"></i></button>
+              <button type="button" data-color="#715a43" aria-label="深棕"><i style="--swatch: #715a43"></i></button>
+              <button type="button" data-color="#314c40" aria-label="深绿"><i style="--swatch: #314c40"></i></button>
+              <button type="button" data-color="#d7d5cd" aria-label="浅灰"><i style="--swatch: #d7d5cd"></i></button>
+            </div>
+          </section>
+
+          <section class="control-group last">
+            <div class="control-label">
+              <span>背景颜色</span>
+              <small>选择更舒适的纸面色调</small>
+            </div>
+            <div class="color-options" id="readerBackgroundOptions">
+              <button class="is-active" type="button" data-bg="#f5f1e7" aria-label="米白"><i style="--swatch: #f5f1e7"></i></button>
+              <button type="button" data-bg="#eee2cd" aria-label="暖褐"><i style="--swatch: #eee2cd"></i></button>
+              <button type="button" data-bg="#e7eeee" aria-label="雾青"><i style="--swatch: #e7eeee"></i></button>
+              <button type="button" data-bg="#1d211e" aria-label="夜间"><i style="--swatch: #1d211e"></i></button>
+              <button type="button" data-bg="#ffffff" aria-label="纯白"><i style="--swatch: #ffffff"></i></button>
+            </div>
+          </section>
+        </div>
+
+        <div class="settings-panel-footer">
+          <button class="secondary-button" id="resetReadingSettings" type="button">
+            <svg><use href="#i-refresh"></use></svg>
+            恢复默认
+          </button>
+          <button class="primary-button" id="saveReadingSettings" type="button">完成</button>
+        </div>
+      </aside>
+    </section>
+
+    <div class="modal-layer" id="editModal" aria-hidden="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <span class="eyebrow">BOOK DETAILS</span>
+            <h2>编辑图书信息</h2>
+          </div>
+          <button class="icon-button" id="editModalClose" type="button" aria-label="关闭编辑窗口">
+            <svg><use href="#i-close"></use></svg>
+          </button>
+        </div>
+        <div class="edit-modal-body">
+          <div class="edit-cover-preview cover-theme-dusk" id="editCoverPreview">
+            <img id="editCoverImage" alt="" hidden />
+            <span id="editCoverKicker">FOLIO LIBRARY</span>
+            <strong id="editCoverTitle">图书</strong>
+            <small id="editCoverSubtitle">编辑图书信息</small>
+          </div>
+          <div class="edit-fields">
+            <label>书名<input id="editTitle" type="text" value="" maxlength="255" /></label>
+            <label>作者<input id="editAuthor" type="text" value="" maxlength="255" /></label>
+            <div class="field-grid">
+              <label>分类
+                <select id="editCategory">
+                  <option>文学</option>
+                  <option>小说</option>
+                  <option>历史</option>
+                  <option>科学</option>
+                  <option>设计</option>
+                  <option>哲学</option>
+                  <option>传记</option>
+                  <option>技术</option>
+                  <option>其他</option>
+                  <option>未分类</option>
+                </select>
+              </label>
+              <label>格式<input id="editFormat" type="text" value="EPUB" disabled /></label>
+            </div>
+            <label>简介<textarea id="editDescription" rows="3" maxlength="5000"></textarea></label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="secondary-button" id="editModalCancel" type="button">取消</button>
+          <button class="primary-button" id="editModalSave" type="button">保存修改</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">
+      <span class="toast-icon"><svg><use href="#i-check"></use></svg></span>
+      <span id="toastText">操作完成</span>
+    </div>
+
+    <script src="/vendor/jszip.min.js"></script>
+    <script src="/vendor/epub.min.js"></script>
+    <script src="./script.js"></script>
+  </body>
+</html>

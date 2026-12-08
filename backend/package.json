@@ -1,0 +1,32 @@
+{
+  "name": "folio-ebook-library-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Folio personal ebook library backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js",
+    "build:vendor": "esbuild node_modules/@lingo-reader/mobi-parser/dist/index.browser.mjs --bundle --format=esm --platform=browser --minify --outfile=../frontend/vendor/mobi-parser.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@lingo-reader/mobi-parser": "0.4.7",
+    "adm-zip": "0.5.16",
+    "dotenv": "16.6.1",
+    "epubjs": "0.3.93",
+    "express": "4.21.2",
+    "fast-xml-parser": "4.5.3",
+    "helmet": "8.1.0",
+    "morgan": "1.10.0",
+    "multer": "2.0.2",
+    "mysql2": "3.15.3",
+    "pdfjs-dist": "4.10.38",
+    "undici": "^6.21.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
