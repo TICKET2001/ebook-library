@@ -390,6 +390,16 @@ function renderStartupError(error) {
   `;
 }
 
+function recentActivityTime(book) {
+  const value = book.lastReadAt || book.progress?.updatedAt || book.createdAt || 0;
+  const timestamp = new Date(value).getTime();
+  return Number.isFinite(timestamp) ? timestamp : 0;
+}
+
+function sortByRecentActivity(books) {
+  return [...books].sort((a, b) => recentActivityTime(b) - recentActivityTime(a));
+}
+
 function sortBooks(books) {
   const sorted = [...books];
   if (state.sort === "title") return sorted.sort((a, b) => a.title.localeCompare(b.title, "zh-CN"));
@@ -397,11 +407,7 @@ function sortBooks(books) {
     return sorted.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   }
   if (state.sort === "progress") return sorted.sort((a, b) => percentageOf(b) - percentageOf(a));
-  return sorted.sort((a, b) => {
-    const aDate = new Date(a.lastReadAt || a.progress?.updatedAt || a.createdAt || 0).getTime();
-    const bDate = new Date(b.lastReadAt || b.progress?.updatedAt || b.createdAt || 0).getTime();
-    return bDate - aDate;
-  });
+  return sortByRecentActivity(sorted);
 }
 
 function filteredBooks() {
@@ -419,11 +425,7 @@ function filteredBooks() {
 }
 
 function featuredBook() {
-  return (
-    sortBooks(state.books).find((book) => percentageOf(book) > 0 && percentageOf(book) < 99.95) ||
-    state.books[0] ||
-    null
-  );
+  return sortByRecentActivity(state.books)[0] || null;
 }
 
 function spotlightMarkup(book) {
@@ -448,11 +450,12 @@ function spotlightMarkup(book) {
   }
 
   const progress = percentageOf(book);
-  const actionLabel = progress > 0 ? "继续阅读" : "开始阅读";
+  const hasReadingActivity = Boolean(book.lastReadAt || book.progress?.updatedAt || progress > 0);
+  const actionLabel = hasReadingActivity ? "继续阅读" : "开始阅读";
   return `
     <article class="reading-spotlight">
       <div class="spotlight-content">
-        <span class="spotlight-kicker"><i></i> ${progress > 0 ? "继续上次阅读" : "最近加入书架"}</span>
+        <span class="spotlight-kicker"><i></i> ${hasReadingActivity ? "继续上次阅读" : "最近加入书架"}</span>
         <h2>${escapeHtml(book.title)}</h2>
         <p class="spotlight-author">${escapeHtml(book.author)} · ${escapeHtml(book.category)}</p>
         <p class="spotlight-quote">${escapeHtml((book.description || "打开书页，继续这段阅读。").slice(0, 130))}</p>
@@ -1261,6 +1264,8 @@ async function openWikiDetail(title) {
 function openAgent() {
   document.body.classList.add("agent-open");
   dom.agentFab.setAttribute("aria-expanded", "true");
+  dom.agentFab.setAttribute("aria-label", "关闭资料 Agent");
+  dom.agentFab.title = "关闭资料 Agent";
   dom.agentPanel.setAttribute("aria-hidden", "false");
   requestAnimationFrame(() => {
     if (dom.agentPanel.style.left) {
@@ -1274,11 +1279,16 @@ function openAgent() {
 function closeAgent() {
   document.body.classList.remove("agent-open");
   dom.agentFab.setAttribute("aria-expanded", "false");
+  dom.agentFab.setAttribute("aria-label", "打开资料 Agent");
+  dom.agentFab.title = "资料 Agent（可拖动）";
   dom.agentPanel.setAttribute("aria-hidden", "true");
 }
 
 const AGENT_POSITION_KEY = "folio-agent-position";
+const AGENT_FAB_POSITION_KEY = "folio-agent-fab-position";
 let agentDragState = null;
+let agentFabDragState = null;
+let suppressAgentFabClick = false;
 
 function clampAgentPosition(left, top) {
   const edge = 8;
@@ -1329,6 +1339,46 @@ function resetAgentPosition() {
     localStorage.removeItem(AGENT_POSITION_KEY);
   } catch {
     // Ignore storage cleanup failures.
+  }
+}
+
+function clampAgentFabPosition(left, top) {
+  const edge = 12;
+  const maxLeft = Math.max(edge, window.innerWidth - dom.agentFab.offsetWidth - edge);
+  const maxTop = Math.max(edge, window.innerHeight - dom.agentFab.offsetHeight - edge);
+  return {
+    left: Math.min(maxLeft, Math.max(edge, left)),
+    top: Math.min(maxTop, Math.max(edge, top)),
+  };
+}
+
+function setAgentFabPosition(left, top, persist = false) {
+  const position = clampAgentFabPosition(left, top);
+  dom.agentFab.style.left = `${position.left}px`;
+  dom.agentFab.style.top = `${position.top}px`;
+  dom.agentFab.style.right = "auto";
+  dom.agentFab.style.bottom = "auto";
+  if (persist) {
+    try {
+      localStorage.setItem(AGENT_FAB_POSITION_KEY, JSON.stringify(position));
+    } catch {
+      // Dragging still works if storage is unavailable.
+    }
+  }
+}
+
+function restoreAgentFabPosition() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(AGENT_FAB_POSITION_KEY));
+    if (Number.isFinite(saved?.left) && Number.isFinite(saved?.top)) {
+      setAgentFabPosition(saved.left, saved.top);
+    }
+  } catch {
+    try {
+      localStorage.removeItem(AGENT_FAB_POSITION_KEY);
+    } catch {
+      // Ignore storage cleanup failures.
+    }
   }
 }
 
@@ -1614,7 +1664,8 @@ function flattenToc(items, depth = 0) {
       href: item.href || "",
       depth,
     });
-    if (item.children?.length) output.push(...flattenToc(item.children, depth + 1));
+    const children = item.children?.length ? item.children : item.subitems;
+    if (children?.length) output.push(...flattenToc(children, depth + 1));
   }
   return output;
 }
@@ -1665,8 +1716,10 @@ async function loadEpubBook(book, savedProgress) {
       });
       rendition.themes.select("folio");
     },
-    goTo(href) {
-      return rendition.display(href);
+    goTo(item) {
+      const target = typeof item === "string" ? item : item?.href;
+      if (!target) return Promise.reject(new Error("目录项缺少章节地址"));
+      return rendition.display(target);
     },
     destroy() {
       try {
@@ -2487,12 +2540,13 @@ function jumpToBookmark(bookmarkId) {
   dom.tocPanel.setAttribute("aria-hidden", "true");
 }
 
-function jumpToToc(index) {
+async function jumpToToc(index) {
   const item = state.reader.toc[Number(index)];
   if (!item || !state.reader.runtime) return;
   try {
-    state.reader.runtime.goTo?.(item);
-  } catch {
+    await state.reader.runtime.goTo?.(item);
+  } catch (error) {
+    console.warn("TOC navigation failed:", error);
     showReaderToast("无法跳转到这个章节");
   }
 }
@@ -2570,7 +2624,7 @@ document.addEventListener("click", async (event) => {
 
   const tocButton = event.target.closest("[data-toc-index]");
   if (tocButton) {
-    jumpToToc(tocButton.dataset.tocIndex);
+    await jumpToToc(tocButton.dataset.tocIndex);
     return;
   }
 
@@ -2649,9 +2703,62 @@ dom.globalSearch.addEventListener("input", (event) => {
 dom.topUploadButton.addEventListener("click", () => navigateTo("manage"));
 
 dom.agentFab.addEventListener("click", () => {
+  if (suppressAgentFabClick) {
+    suppressAgentFabClick = false;
+    return;
+  }
   if (document.body.classList.contains("agent-open")) closeAgent();
   else openAgent();
 });
+
+dom.agentFab.addEventListener("pointerdown", (event) => {
+  if (event.pointerType === "mouse" && event.button !== 0) return;
+  const rect = dom.agentFab.getBoundingClientRect();
+  agentFabDragState = {
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    offsetX: event.clientX - rect.left,
+    offsetY: event.clientY - rect.top,
+    moved: false,
+  };
+  dom.agentFab.setPointerCapture(event.pointerId);
+});
+
+dom.agentFab.addEventListener("pointermove", (event) => {
+  if (!agentFabDragState || agentFabDragState.pointerId !== event.pointerId) return;
+  const distance = Math.hypot(
+    event.clientX - agentFabDragState.startX,
+    event.clientY - agentFabDragState.startY,
+  );
+  if (!agentFabDragState.moved && distance < 5) return;
+  agentFabDragState.moved = true;
+  dom.agentFab.classList.add("is-dragging");
+  setAgentFabPosition(
+    event.clientX - agentFabDragState.offsetX,
+    event.clientY - agentFabDragState.offsetY,
+  );
+});
+
+function finishAgentFabDrag(event) {
+  if (!agentFabDragState || agentFabDragState.pointerId !== event.pointerId) return;
+  if (agentFabDragState.moved) {
+    const rect = dom.agentFab.getBoundingClientRect();
+    setAgentFabPosition(rect.left, rect.top, true);
+    suppressAgentFabClick = true;
+    setTimeout(() => {
+      suppressAgentFabClick = false;
+    }, 0);
+  }
+  dom.agentFab.classList.remove("is-dragging");
+  agentFabDragState = null;
+  if (dom.agentFab.hasPointerCapture(event.pointerId)) {
+    dom.agentFab.releasePointerCapture(event.pointerId);
+  }
+}
+
+dom.agentFab.addEventListener("pointerup", finishAgentFabDrag);
+dom.agentFab.addEventListener("pointercancel", finishAgentFabDrag);
 dom.agentClose.addEventListener("click", closeAgent);
 
 dom.agentSearch.addEventListener("submit", (event) => {
@@ -2662,13 +2769,6 @@ dom.agentSearch.addEventListener("submit", (event) => {
 dom.wikiLanguage.addEventListener("change", () => {
   state.wiki.lang = dom.wikiLanguage.value;
   if (state.wiki.query) searchWiki(state.wiki.query);
-});
-
-document.querySelectorAll("[data-suggestion]").forEach((button) => {
-  button.addEventListener("click", () => {
-    dom.agentQuery.value = button.dataset.suggestion;
-    searchWiki(button.dataset.suggestion);
-  });
 });
 
 dom.agentHead.addEventListener("pointerdown", (event) => {
@@ -2827,9 +2927,14 @@ dom.editModal.addEventListener("click", (event) => {
 });
 
 window.addEventListener("resize", () => {
-  if (!dom.agentPanel.style.left) return;
-  const rect = dom.agentPanel.getBoundingClientRect();
-  setAgentPosition(rect.left, rect.top);
+  if (dom.agentPanel.style.left) {
+    const panelRect = dom.agentPanel.getBoundingClientRect();
+    setAgentPosition(panelRect.left, panelRect.top);
+  }
+  if (dom.agentFab.style.left) {
+    const fabRect = dom.agentFab.getBoundingClientRect();
+    setAgentFabPosition(fabRect.left, fabRect.top);
+  }
 });
 
 window.addEventListener("beforeunload", () => {
@@ -2869,6 +2974,7 @@ async function initialize() {
     applyReaderAppearance();
     syncReaderSettingsControls();
     restoreAgentPosition();
+    restoreAgentFabPosition();
     renderPage();
   } catch (error) {
     renderStartupError(error);

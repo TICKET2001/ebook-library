@@ -228,10 +228,17 @@
       </section>
     </div>
 
-    <button class="agent-fab" id="agentFab" type="button" aria-controls="agentPanel" aria-expanded="false">
-      <span class="agent-fab-icon"><svg><use href="#i-spark"></use></svg></span>
-      <span>资料 Agent</span>
-      <i></i>
+    <button
+      class="agent-fab"
+      id="agentFab"
+      type="button"
+      aria-controls="agentPanel"
+      aria-expanded="false"
+      aria-label="打开资料 Agent"
+      title="资料 Agent（可拖动）"
+    >
+      <span class="agent-fab-icon" aria-hidden="true"><svg><use href="#i-spark"></use></svg></span>
+      <i aria-hidden="true"></i>
     </button>
 
     <div class="agent-scrim" id="agentScrim"></div>
@@ -285,18 +292,6 @@
             <span id="wikiStatus">Wikipedia API</span>
           </div>
         </form>
-
-        <section class="suggestion-section">
-          <div class="panel-section-title">
-            <span>可以试着问</span>
-            <span class="mini-line"></span>
-          </div>
-          <div class="suggestion-list">
-            <button type="button" data-suggestion="斯蒂芬·茨威格">斯蒂芬·茨威格是谁？</button>
-            <button type="button" data-suggestion="维也纳 1900 年代">维也纳 1900 年代的文化</button>
-            <button type="button" data-suggestion="人类简史">《人类简史》的核心观点</button>
-          </div>
-        </section>
 
         <section class="agent-preview" id="agentResultsSection" aria-live="polite">
           <div class="agent-preview-head">
